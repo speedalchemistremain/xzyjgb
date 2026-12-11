@@ -1,0 +1,1729 @@
+/* 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh */
+@import "tailwindcss";
+
+/* The page is always dark: `dark:` follows the class on <html>, not the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-plex-serif);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  color-scheme: dark;
+  background: #07080c;
+}
+/* A large screen: the page is drawn larger, whole. It is one column 576px wide, made for
+   a laptop, and on a monitor 2560 wide it was a fifth of the screen in 13px type. The
+   same page a size up, not another layout: more columns, or a wider one, is a second
+   design to keep (and a wider column tried out as long cards with small type in them).
+   By the window's width, and its height too: a wide window that is short keeps its size,
+   and the search box (search.tsx), which is set by the window's height, always fits.
+   Only where the browser scales a page the standard way (`data-scales`: scale.ts), and
+   what measures the page goes by scale.ts for it. */
+@media (min-width: 1920px) and (min-height: 900px) {
+  html[data-scales] {
+    zoom: 1.2;
+  }
+}
+@media (min-width: 2400px) and (min-height: 1200px) {
+  html[data-scales] {
+    zoom: 1.5;
+  }
+}
+@media (min-width: 3200px) and (min-height: 1700px) {
+  html[data-scales] {
+    zoom: 2;
+  }
+}
+
+body {
+  color: #f5f5f7;
+  /* A card that is lifted or leaning (flip-list.tsx) is a little wider than the list, and must
+     not make the page scroll sideways. */
+  overflow-x: clip;
+}
+
+/* The keyboard's focus on a control: a 2px band in the page's own blue (the ticker tags',
+   paler), standing 2px off the control so it is a ring round it and not a second edge on
+   it. It was a 1px white line on the control's edge, which on anything with an edge of its
+   own read as that edge drawn twice. The browser's own is a brighter blue than any on the
+   page. A control with no corners (a word, a link in a line) is given soft ones for the
+   band to follow, which show nowhere else, since it has no fill or edge to be cut by them.
+   And one with no padding (a word in the line over the list, a link under it) moves the
+   band further off its letters with a class of its own (`focus-visible:outline-offset-*`).
+   In the base layer: a control that shows it another way (a card, below; the x beside a
+   card) or not at all (the search box's field) says so with a class, and a class is not
+   overridden from here. */
+@layer base {
+  :focus-visible {
+    border-radius: 6px;
+    outline: 2px solid rgb(124 147 232 / 0.6);
+    outline-offset: 2px;
+  }
+}
+
+/* Each row's fill: dark grey with a little navy in it, and a glow of royal blue rising from
+   the bottom edge, just left of centre, that is gone well before the ends and the top, and
+   before the price at the right: the price is read on the plain dark fill. Most
+   of the card is the grey. A faint haze of the blue spills past the card's edge onto the
+   near-black page. Same corners as the card. */
+.glow {
+  background:
+    radial-gradient(36% 125% at 44% 112%, rgb(22 34 112 / 0.29) 0%, rgb(18 26 82 / 0.18) 36%, rgb(17 18 25 / 0) 100%),
+    #111219;
+  box-shadow: 0 0 36px rgb(26 44 160 / 0.063);
+}
+/* While the keyboard is moving through the list (`data-keys`, keys.tsx) the pointer points
+   at nothing: the row it happens to be resting on, or that the page scrolled under it, is
+   not lit as a second card beside the keyboard's, nor left lit when Esc takes the keyboard
+   off. These two are the card's resting rank and logo (coin-list.tsx), put back over their
+   `group-hover`; the other hover rules in this file say `html:not([data-keys])` themselves.
+   The open card keeps its full colour, and the keyboard's own card is lit by the rule
+   under this one. */
+html[data-keys] li[data-i]:not([data-open]):hover {
+  > [data-rank] {
+    color: rgb(255 255 255 / 0.6);
+  }
+  [data-coin] img {
+    filter: brightness(0.9) saturate(0.8);
+  }
+}
+/* The card the keyboard is on (keys.tsx: J and K, or Tab). No line is added to it: a card
+   has an edge, and a ring round that was two lines where there should be one. The card
+   itself is lit, as the chosen result is in the search box (`.search-cap`): a wash of white
+   over its fill, its own edge brighter (`.rim`, below), its rank white and its logo at full
+   colour, which are what the pointer does to it too. P and H act on this card (keys.tsx),
+   so which one it is has to be plain at a glance.
+   A pinned coin's slim row is not a card of its own but a row of the pins' panel, and shows
+   the keyboard the way it shows the pointer: the dark well (`li[data-kept]`, far below).
+   `[data-card]`: the one card of the page for an address that is not there (not-found.tsx). */
+:is(li[data-i]:not([data-kept]:not([data-open])), [data-card]):has(:is([data-row], [data-card-link]):focus-visible) {
+  .glow {
+    box-shadow:
+      0 0 36px rgb(26 44 160 / 0.063),
+      inset 0 0 0 400px rgb(255 255 255 / 0.045);
+  }
+  .rim {
+    background: linear-gradient(to bottom right, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0.3) 25%, rgb(255 255 255 / 0.2) 50%, rgb(255 255 255 / 0.28) 75%, rgb(255 255 255 / 0.42) 100%);
+  }
+  > [data-rank] {
+    color: rgb(255 255 255 / 0.95);
+  }
+  [data-coin] img {
+    filter: none;
+  }
+}
+
+/* An open card is several times as tall, and a glow sized to it (125% of its height) was a
+   wash of blue and grey behind the figures. Open, the card is near-black (a step above the page's #07080c, so it is still a
+   surface and not a hole in it), so the chart and
+   the figures are read against one dark ground, with only a low trace of the blue left
+   along the bottom edge, the size it is on a shut row. (Set on the element itself, not laid
+   over it: the glass above is drawn from this element's own fill.) */
+li[data-open] .glow {
+  background:
+    radial-gradient(40% 84px at 55% calc(100% + 12px), rgb(22 34 112 / 0.16) 0%, rgb(18 26 82 / 0.07) 40%, rgb(10 11 16 / 0) 100%),
+    #0a0b10;
+}
+
+/* The glass draws a bevel all round its edge, the same weight everywhere: a thick lit band
+   at the ends of a shut row, and down the whole of each side of an open card. The card's
+   edge is the 1px line below (.rim), so the bevel is kept only as a little depth behind
+   that line at the two lit corners (top left, bottom right) and is not shown anywhere
+   else. The canvas overhangs the card by 8px each side and 10px top and bottom; what is
+   behind it where it is not shown is the card's own fill. */
+li[data-i] [data-glass-host] > canvas {
+  /* Top layer first; each is combined with all those under it. The last three, added
+     together, are what is shown: the middle, and the bevel at the top left corner and the
+     bottom right at under a third of its strength (at full strength it was a glare).
+     The first two then cut the middle of the top right and bottom left corners out of that
+     (the arc's middle is 21px from the canvas's corner, its ends 30px). The bottom left cut
+     is longer along the bottom edge, where the bevel is drawn brighter than at the top. */
+  mask-image:
+    radial-gradient(circle at 100% 0, transparent 25px, #000 42px),
+    radial-gradient(ellipse 150px 42px at 0 100%, transparent 60%, #000 100%),
+    linear-gradient(to right, transparent 12px, #000 17px, #000 calc(100% - 17px), transparent calc(100% - 12px)),
+    radial-gradient(circle at 0 0, rgb(0 0 0 / 0.3) 44px, transparent 100px),
+    radial-gradient(circle at 100% 100%, rgb(0 0 0 / 0.3) 44px, transparent 100px);
+  mask-composite: intersect, intersect, add, add, add;
+}
+
+/* The card's edge: one 1px line all the way round, shut or open. Brightest at the top left
+   corner and the bottom right, running along the sides from each, and at its faintest (not
+   gone: a corner with no line at all looked cut off) in the middle of the other two
+   corners. The range is narrow, so no part of it glares. `to bottom right` puts the
+   gradient's halfway point exactly on those two corners, whatever the card's height.
+   A gradient shown only in the 1px of padding: the mask cuts the middle out. */
+.rim {
+  padding: 1px;
+  background: linear-gradient(to bottom right, rgb(255 255 255 / 0.26) 0%, rgb(255 255 255 / 0.14) 25%, rgb(255 255 255 / 0.06) 50%, rgb(255 255 255 / 0.13) 75%, rgb(255 255 255 / 0.22) 100%);
+  /* Two layers, the inner box and the whole box; "exclude" keeps only where they differ. */
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* A hairline along the top of a part of an open card, faded out at both ends: a solid line
+   from edge to edge boxed each part in. */
+.rule-top {
+  background: linear-gradient(to right, rgb(255 255 255 / 0), rgb(255 255 255 / 0.1) 20%, rgb(255 255 255 / 0.1) 80%, rgb(255 255 255 / 0)) top / 100% 1px no-repeat;
+}
+
+/* The strip under each card (see the lip in coin-list.tsx): a slate a step lighter than the
+   card, with a hairline edge. Not there at the bottom left, the faint corner: with the lip
+   under it that corner had two edges, 3px apart. It comes in toward the lit corner. */
+.lip {
+  background: #1f2231;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  -webkit-mask: linear-gradient(to right, transparent 36px, #000 60%);
+  mask: linear-gradient(to right, transparent 36px, #000 60%);
+}
+/* The open card has one edge and nothing else round it. Under its near-black fill the lip
+   was a second and third line along the bottom, and the glass's bevel a grey band inside
+   the lit corners and along the bottom: neither is shown (the canvas only in its middle).
+   Its line is flatter than a shut row's: a little less at the two lit corners, a little
+   more at the other two. */
+li[data-open] .lip {
+  opacity: 0;
+}
+li[data-open] [data-glass-host] > canvas {
+  mask-image:
+    linear-gradient(to right, transparent 12px, #000 17px, #000 calc(100% - 17px), transparent calc(100% - 12px)),
+    linear-gradient(to bottom, transparent 14px, #000 19px, #000 calc(100% - 19px), transparent calc(100% - 14px));
+  mask-composite: intersect;
+}
+li[data-open] .rim {
+  background: linear-gradient(to bottom right, rgb(255 255 255 / 0.2) 0%, rgb(255 255 255 / 0.13) 25%, rgb(255 255 255 / 0.09) 50%, rgb(255 255 255 / 0.12) 75%, rgb(255 255 255 / 0.18) 100%);
+}
+
+
+/* The price of the open card is the thing being looked at, so it is larger there. The line
+   keeps its height (the figure overhangs it evenly), so the change under it does not move
+   and the row is no taller. A long name beside it is cut shorter (coin-list.tsx). */
+[data-flip-price] {
+  transition: font-size 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+li[data-open] [data-flip-price] {
+  font-size: 23px;
+  line-height: 23.375px; /* the shut row's line, coin-list.tsx */
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-flip-price] {
+    transition: none;
+  }
+}
+/* Pin, under a coin that search found (Keep in kept.tsx): not shown while that coin's card
+   is open, where the card's last line has Pin too. One Pin on screen, never two. */
+li[data-open] [data-found-pin] {
+  display: none;
+}
+
+/* The word after a row's change ("24h"): shown only while the row is open, when its chart's
+   span can differ from the header's period. On a shut row the header's chip already says it. */
+[data-change-over] {
+  display: none;
+}
+li[data-open] [data-change-over] {
+  display: inline;
+}
+
+/* Drag-to-compare (flip-list.tsx). The held card rides above the others with a shadow under
+   it and a stronger haze, both faded in and out; the row it is over sinks a little and gets
+   a blue ring. The card's own movement is a spring run in script, not a transition. */
+li[data-i] {
+  transition:
+    transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* While a card is open, the rest stand back a little: over a quarter of the way to the
+   page's black (at a fifth they were hardly back at all), with their colour left alone. The open card is five times a row's height and has
+   the chart; it does not need the rest put out to be found. (It was half way and half the
+   colour, then a third: at either, the whole screen went dark and came back with every
+   card opened and shut, and the rows under the card were two sorts of grey to read at
+   once.) Eased in and out with the card's own opening (one card is open at a time,
+   flip-list.tsx). They still work: under a mouse the one pointed at comes back, to say it
+   can be opened or picked up. The header is not part of the list and is left alone. */
+ol:has(> li[data-open]) > li[data-i]:not([data-open]) {
+  opacity: 0.72;
+}
+@media (hover: hover) {
+  html:not([data-keys]) ol:has(> li[data-open]) > li[data-i]:not([data-open]):hover {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  li[data-i] {
+    transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+/* The cards can be picked up: with a mouse the cursor says so. No text selection: a press on
+   a name would start one in the 6px before the drag begins, and on a phone a held finger (how
+   a card is picked up there) would select the word under it and open the system's menu. The
+   `grab` rule must stay above the `grabbing` rule below: same specificity, the later one wins. */
+li[data-i] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+@media (pointer: fine) {
+  li[data-i] {
+    cursor: grab;
+  }
+}
+li[data-i] .lip,
+li[data-i] .glow {
+  transition: box-shadow 260ms ease;
+}
+li[data-flip-drag] {
+  z-index: 20;
+  cursor: grabbing;
+}
+/* A row's extra figures (coin-list.tsx), shut until the row is pressed (flip-list.tsx puts
+   `data-open` on the `li`). The height is a grid row going from 0 to its content's own height,
+   which CSS can animate; the content is clipped by the box inside. Hidden as well as shut, so
+   a shut panel is not read out or found by a search of the page: on the way shut, that waits
+   for the height. Its text can be selected and it is not a handle for the drag, so it has the
+   ordinary cursor. `data-snap`: shut at once, when a drag begins. */
+.detail {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  cursor: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  /* Shutting (this rule is the one in force once `data-open` is gone): quicker than opening,
+     200ms to its 280. The card has been read. */
+  transition:
+    grid-template-rows 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s 200ms;
+}
+/* What is in the panel fades, so the panel's moving edge never cuts through lit text (it
+   did: half a line of figures at the foot of an opening card, like a blind coming down over
+   a page). Out at once on the way shut, ahead of the edge; in a little behind it on the way
+   open. */
+.detail > * {
+  opacity: 0;
+  transition: opacity 110ms ease-out;
+}
+li[data-open] .detail > * {
+  opacity: 1;
+  transition: opacity 200ms ease-out 70ms;
+}
+/* The chart's slot in the panel: flip-list.tsx draws an <svg> into it at its size in px.
+   Laid over the slot, so the chart of another span can fade in over the one it replaces. */
+.spark svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible;
+}
+/* The chart is read by dragging a finger across it (flip-list.tsx, `wireScrub`): sideways is
+   the chart's, up and down is still the page's scroll. Nothing in it is text to select. */
+.spark {
+  touch-action: pan-y;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+/* The ring round the dot at the end of the line, the price now: it spreads from the dot and
+   fades, every 2.5s. For a reader who has asked for less motion it is a faint ring, still. */
+.spark-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  /* Added to what is under it as light: a thin green over the dark card read as a dark disc. */
+  mix-blend-mode: plus-lighter;
+  animation: spark-halo 2.5s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+@keyframes spark-halo {
+  from {
+    transform: scale(1.9);
+    opacity: 0.4;
+  }
+  to {
+    transform: scale(4.4);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spark-halo {
+    animation: none;
+    transform: scale(2.2);
+    opacity: 0.16;
+  }
+}
+li[data-open] .detail {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s;
+}
+ol[data-snap] .detail,
+ol[data-snap] .detail > * {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .detail,
+  .detail > *,
+  li[data-open] .detail,
+  li[data-open] .detail > * {
+    transition: none;
+  }
+}
+/* The held card's own rank is hidden: the rank of the row it is over shows in its place.
+   Only the one in the gutter (the `li`'s own child): on a phone the rank is in the card,
+   beside the cap, and goes with it; hidden there it left a hole in the line. */
+li[data-flip-drag] > [data-rank] {
+  opacity: 0;
+}
+html[data-flipping] li[data-flip-drag] .lip {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 22px 44px rgb(0 0 0 / 0.62);
+}
+html[data-flipping] li[data-flip-drag] .glow {
+  box-shadow: 0 0 60px rgb(40 70 220 / 0.32);
+}
+li[data-flip-target] {
+  transform: scale(0.985);
+}
+li[data-flip-target] .glow {
+  box-shadow:
+    0 0 0 1.5px rgb(110 140 255 / 0.55),
+    0 0 34px rgb(50 80 240 / 0.3);
+}
+html[data-flipping] {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grabbing;
+}
+
+/* The sticky header's backing (page.tsx): the page colour, with a dark grey hairline under
+   it the full width of the window. */
+.topbar {
+  background: #07080c;
+  border-bottom: 1px solid #15171c;
+}
+
+/* The capy is a button (page.tsx, capy-peek.tsx). All that says so: it lifts a little under
+   the pointer and gives under a press. Not while it is away looking at a card. */
+.capy-button {
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@media (hover: hover) {
+  .capy-button:not([data-busy]):hover {
+    transform: translateY(-1px) scale(1.04);
+  }
+}
+.capy-button:not([data-busy]):active {
+  transform: scale(0.93);
+  transition-duration: 60ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .capy-button {
+    transition: none;
+  }
+}
+
+/* The capy (capy.tsx). It sits still, like the animal, apart from a few small movements.
+   The lengths are in the drawing's own units (a 200 box shown at 40px), so 5 is 1px. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The ear flicks back and returns, pivoting where it meets the head. Each of the two
+     groups flicks once per loop, at the very end of it (so not on page load), and the loops
+     are different lengths that do not divide into each other: the gaps between flicks run
+     from under a second (a double flick) to seven. */
+  .capy-ear-a,
+  .capy-ear-b {
+    transform-box: view-box;
+    transform-origin: 74px 68px;
+  }
+  .capy-ear-a {
+    animation: capy-flick 7.3s linear infinite;
+  }
+  .capy-ear-b {
+    animation: capy-flick 11.9s linear infinite;
+  }
+  /* A slow blink, once per loop, at its end: the eye squashes down onto its own bottom edge
+     (the pivot), rests shut as a dark sliver, and opens. */
+  .capy-eye {
+    transform-box: view-box;
+    transform-origin: 105px 97.5px;
+    animation: capy-blink 23s linear infinite;
+  }
+  /* The coin turns over about its own middle (the toss). */
+  .capy-coin {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* The set pieces, keyed on `data-capy` on the <svg> (capy-motion.tsx). In each the coin
+     comes down onto the head, and on that beat the head dips under it (capy-bump) and the eye
+     closes once, slowly (capy-shut): all the notice the capy takes. Those two are the same
+     every time and only start later or sooner: the last time in each line is the moment the
+     coin lands. The eye keeps its own blink in the list, so that one carries on (same name,
+     same place in the list). */
+
+  /* drop: page load. The coin falls in from above the header, 250ms after the first paint
+     (`backwards`: until then it is where the fall starts, out of sight), and lands at 645ms. */
+  [data-capy='drop'] .capy-coin {
+    animation: capy-drop 760ms linear 250ms backwards;
+  }
+  [data-capy='drop'] .capy-shadow {
+    animation: capy-shadow-drop 760ms linear 250ms backwards;
+  }
+  [data-capy='drop'] .capy-body {
+    animation: capy-bump 480ms linear 645ms;
+  }
+  [data-capy='drop'] .capy-eye {
+    animation:
+      capy-blink 23s linear infinite,
+      capy-shut 680ms linear 645ms;
+  }
+
+  /* toss: the period was changed. The head ducks and pops, the coin goes up 9px turning over
+     twice, and is caught at 634ms. */
+  [data-capy='toss'] .capy-coin {
+    animation: capy-toss 720ms linear;
+  }
+  [data-capy='toss'] .capy-shadow {
+    animation: capy-shadow-toss 720ms linear;
+  }
+  [data-capy='toss'] .capy-body {
+    animation:
+      capy-duck 300ms linear,
+      capy-bump 480ms linear 634ms;
+  }
+  [data-capy='toss'] .capy-eye {
+    animation:
+      capy-blink 23s linear infinite,
+      capy-shut 680ms linear 634ms;
+  }
+
+  /* land: a dragged card was let go. The coin hops 3px and comes down at 322ms. */
+  [data-capy='land'] .capy-coin {
+    animation: capy-hop 460ms linear;
+  }
+  [data-capy='land'] .capy-shadow {
+    animation: capy-shadow-hop 460ms linear;
+  }
+  [data-capy='land'] .capy-body {
+    animation: capy-bump 480ms linear 322ms;
+  }
+  [data-capy='land'] .capy-eye {
+    animation:
+      capy-blink 23s linear infinite,
+      capy-shut 680ms linear 322ms;
+  }
+}
+@keyframes capy-flick {
+  0%,
+  97% {
+    transform: rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+  98.1% {
+    transform: rotate(-20deg);
+    animation-timing-function: ease-in-out;
+  }
+  99.2% {
+    transform: rotate(3deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+/* A fifth of its height: not to nothing, so a dark sliver stays as the closed eye. */
+@keyframes capy-blink {
+  0%,
+  97.2% {
+    transform: scaleY(1);
+    animation-timing-function: ease-in;
+  }
+  98% {
+    transform: scaleY(0.2);
+  }
+  98.6% {
+    transform: scaleY(0.2);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+/* The head takes the coin's weight: down 6 units, and back up more slowly. */
+@keyframes capy-bump {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: ease-out;
+  }
+  25% {
+    transform: translateY(6px);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+/* The eye closes, rests shut, and opens slowly. */
+@keyframes capy-shut {
+  0% {
+    transform: scaleY(1);
+    animation-timing-function: ease-in;
+  }
+  24% {
+    transform: scaleY(0.2);
+  }
+  48% {
+    transform: scaleY(0.2);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+/* A fall from 90 units up, speeding up, then two small bounces. Lands at 52%. */
+@keyframes capy-drop {
+  0% {
+    transform: translateY(-90px);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  14% {
+    opacity: 1;
+  }
+  52% {
+    transform: translateY(0);
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  68% {
+    transform: translateY(-7px);
+    animation-timing-function: ease-in;
+  }
+  82% {
+    transform: translateY(0);
+    animation-timing-function: ease-out;
+  }
+  91% {
+    transform: translateY(-2px);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+/* No shadow until the coin is nearly down. */
+@keyframes capy-shadow-drop {
+  0%,
+  34% {
+    opacity: 0;
+  }
+  52%,
+  82%,
+  100% {
+    opacity: 0.3;
+  }
+  68% {
+    opacity: 0.2;
+  }
+}
+/* Up 46 units and down again on the curve a thrown thing follows (the heights are points on a
+   parabola, joined by straight runs), from 12% to 88%. Meanwhile it turns over twice: seen
+   face on, a coin turning is the disc going thin and full again. The first 12% it rides the
+   head down as the head ducks. */
+@keyframes capy-toss {
+  0%,
+  12% {
+    transform: translateY(0) scaleY(1);
+  }
+  22% {
+    transform: translateY(-21px) scaleY(0.15);
+  }
+  32% {
+    transform: translateY(-36px) scaleY(1);
+  }
+  42% {
+    transform: translateY(-44px) scaleY(0.15);
+  }
+  50% {
+    transform: translateY(-46px) scaleY(1);
+  }
+  58% {
+    transform: translateY(-44px) scaleY(0.15);
+  }
+  68% {
+    transform: translateY(-36px) scaleY(1);
+  }
+  78% {
+    transform: translateY(-21px) scaleY(0.15);
+  }
+  88% {
+    transform: translateY(0) scaleY(1);
+    animation-timing-function: ease-out;
+  }
+  94% {
+    transform: translateY(-3px) scaleY(1);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+}
+@keyframes capy-shadow-toss {
+  0%,
+  12%,
+  88%,
+  100% {
+    opacity: 0.3;
+  }
+  35%,
+  65% {
+    opacity: 0.04;
+  }
+}
+/* The throw: the head ducks 4 units, pops up 5, and settles. */
+@keyframes capy-duck {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: ease-out;
+  }
+  30% {
+    transform: translateY(4px);
+    animation-timing-function: ease-in-out;
+  }
+  60% {
+    transform: translateY(-5px);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes capy-hop {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  38% {
+    transform: translateY(-16px);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+  70% {
+    transform: translateY(0);
+    animation-timing-function: ease-out;
+  }
+  84% {
+    transform: translateY(-4px);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+/* The shadow under the coin thins while the coin is in the air. Same beats as the hop. */
+@keyframes capy-shadow-hop {
+  0%,
+  70%,
+  100% {
+    opacity: 0.3;
+  }
+  38% {
+    opacity: 0.08;
+  }
+  84% {
+    opacity: 0.22;
+  }
+}
+
+/* The legend (legend.tsx): the keys that work the list, in the corner of a wide window. At
+   rest only its `?` shows. `data-open` brings the rows up over it, each a step after the
+   one under it (`--i`: how many rows up from the `?`), 4px up into place. They go together and more slowly:
+   coming is an answer to a key or the pointer, going is not. Hidden (not only clear) when
+   down, so they are not read out. */
+.legend-rows > li,
+.legend-word {
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 4px;
+  transition:
+    opacity 300ms cubic-bezier(0.4, 0, 0.2, 1),
+    translate 300ms cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s 300ms;
+}
+[data-legend][data-open] :is(.legend-rows > li, .legend-word) {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    opacity 150ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i, 0) * 18ms),
+    translate 240ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 18ms),
+    visibility 0s;
+}
+[data-legend][data-open] .legend-rows {
+  pointer-events: auto;
+}
+/* A row with two words (legend.tsx, `data-turn`) shows the one its key would do now.
+   Enter is "close" when the keyboard is on the row of an open card. P is "unpin" when its
+   coin is pinned: the coin the keyboard is on or, with the keyboard on none, the open one
+   (the same coin keys.tsx gives P). */
+[data-legend] [data-or] {
+  display: none;
+}
+:root:has(li[data-i][data-open] [data-row]:focus-visible) [data-legend] [data-turn='close'],
+:root:has(li[data-i][data-kept] :focus-visible) [data-legend] [data-turn='unpin'],
+:root:not(:has(li[data-i] :focus-visible)):has(li[data-i][data-kept][data-open]) [data-legend] [data-turn='unpin'] {
+  > [data-does] {
+    display: none;
+  }
+  > [data-or] {
+    display: inline;
+  }
+}
+/* A key that is down: brighter, and 1px lower, as a key goes. Quickly down and slowly up. */
+[data-legend] [data-cap] {
+  transition:
+    color 200ms,
+    background-color 200ms,
+    border-color 200ms,
+    translate 200ms;
+}
+[data-legend] [data-cap][data-lit] {
+  border-color: rgb(255 255 255 / 0.22);
+  background-color: rgb(255 255 255 / 0.11);
+  color: #fff;
+  translate: 0 1px;
+  transition-duration: 70ms;
+}
+/* The `?` is the one key here that is also a button, and the only thing in the corner at
+   rest: it is in the capy's orange, where the rest are grey, and muted: a warm key, not a
+   lit one. Flat colours, one hue (20deg, a little short of the capy's #ff7a2e), in three
+   steps that each say something:
+     rest   the dark fill and soft edge of a button that is waiting
+     up     the legend is showing, or the pointer or the keyboard is on the `?`: a step
+            brighter, which under the pointer says it can be pressed
+     held   asked to stay (a press on the `?`), or the `?` key is down: brightest, and 1px
+            lower as a key that is down is. It stays so while the legend is kept, which is
+            how to tell that from one only being looked at.
+   The steps are those of zed.dev's tinted button and the key on it (fill, edge, cream
+   letter), turned from its rose towards this page's orange. `button` in the last two: to
+   come after the grey key that is down (above), whichever is written first. */
+[data-legend] [data-cap='help'] {
+  border-color: #4b3c34;
+  background-color: #28211d;
+  color: rgb(251 229 214 / 0.8);
+}
+[data-legend][data-open] button [data-cap='help'],
+[data-legend] button:is(:hover, :focus-visible) [data-cap='help'] {
+  border-color: #60493e;
+  background-color: #392e28;
+  color: #fbe5d6;
+}
+[data-legend][data-kept] button [data-cap='help'],
+[data-legend] button [data-cap='help'][data-lit] {
+  border-color: #7e5744;
+  background-color: #4c382f;
+  color: #fff3ea;
+  translate: 0 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .legend-rows > li,
+  .legend-word,
+  [data-legend][data-open] :is(.legend-rows > li, .legend-word),
+  [data-legend] [data-cap] {
+    transition: none;
+  }
+}
+
+/* While a dragged row's change line shows the comparison, its own parts are hidden. */
+[data-reading] > :not([data-readout]) {
+  display: none;
+}
+
+/* The rows shown while the list loads (CoinListLoading in coin-list.tsx). They fade out down
+   the page, as a list with no end yet. Each row's ring and bars dim and come back, every row
+   110ms after the one above (the delay is on the row), so a soft light runs down the list. */
+.ghosts {
+  -webkit-mask: linear-gradient(to bottom, #000 30%, transparent 96%);
+  mask: linear-gradient(to bottom, #000 30%, transparent 96%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ghost {
+    animation: ghost 1500ms ease-in-out infinite backwards;
+  }
+}
+@keyframes ghost {
+  0%,
+  60%,
+  100% {
+    opacity: 0.55;
+  }
+  25% {
+    opacity: 1;
+  }
+}
+
+/* A row's content, and its rank in the gutter, as the list arrives (coin-list.tsx sets each
+   row's delay). Once per load: a change of period keeps the same elements. */
+@media (prefers-reduced-motion: no-preference) {
+  .arrive {
+    animation: arrive 240ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .arrive-rank {
+    animation: arrive-rank 240ms ease-out backwards;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes arrive-rank {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Hidden coins (hidden.tsx): each one pops into the row above the list as it arrives. */
+@media (prefers-reduced-motion: no-preference) {
+  .kept {
+    animation: kept 420ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+}
+@keyframes kept {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+/* The x that hides a coin (coin-list.tsx), beside a card where there is a gutter. Where there
+   is a pointer to hover with, it shows only while its row is hovered, or when it has the
+   keyboard's focus. */
+.hide-x {
+  color: rgb(255 255 255 / 0.2);
+  transition:
+    opacity 200ms,
+    color 200ms;
+}
+@media (hover: hover) {
+  .hide-x {
+    opacity: 0;
+    color: rgb(255 255 255 / 0.28);
+  }
+  html:not([data-keys]) li:hover > .hide-x,
+  .hide-x:focus-visible {
+    opacity: 1;
+  }
+  /* The keyboard's focus: brighter, and a fine ring round the x itself (the button's box is
+     off centre from it), not the browser's square. */
+  .hide-x:focus-visible {
+    outline: none;
+    color: rgb(255 255 255 / 0.9);
+  }
+  .hide-x:focus-visible svg {
+    border-radius: 9999px;
+    outline: 1px solid rgb(255 255 255 / 0.45);
+    outline-offset: 6px;
+  }
+  .hide-x:hover {
+    color: rgb(255 255 255 / 0.75);
+  }
+}
+
+/* The light on a coin's logo (coin-list.tsx): over the picture, and not in the way of a touch.
+   A polished bead: a small bright spot at the upper left, a wider soft sheen under it, and a shade
+   at the foot. No line around the edge: it read as a border. Kept low enough to sit
+   on logos of every colour, white ones included. */
+/* The coin can be spun by a sideways flick (flip-list.tsx). A finger moving sideways on it is
+   the page's to hear of; one moving up or down still scrolls. */
+[data-coin] {
+  touch-action: pan-y;
+}
+/* While it turns, a band of light crosses its face once each half turn: flip-list.tsx sets
+   `--sheen`, 0 to 1, from the angle. */
+.coin::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.36) 50%, transparent 62%) no-repeat;
+  background-size: 300% 100%;
+  background-position: calc(var(--sheen, 0) * 100%) 0;
+}
+.coin[data-spin]::before {
+  opacity: 1;
+}
+.coin::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  background:
+    radial-gradient(22% 14% at 30% 17%, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0.12) 60%, transparent 100%),
+    radial-gradient(80% 58% at 32% 12%, rgb(255 255 255 / 0.26) 0%, rgb(255 255 255 / 0.06) 48%, transparent 72%),
+    radial-gradient(80% 60% at 62% 104%, rgb(0 0 0 / 0.28) 0%, transparent 65%);
+}
+
+/* A pinned coin's card (`li[data-kept]`, coin-list.tsx) is slim while it is shut: one line,
+   56px against a card's 73. Its coin is one the visitor chose, so what is wanted of it is its
+   price and its change: the market cap, the rank and the larger logo come back when it is
+   opened. The same markup: only what is shown and how it is laid out. */
+li[data-kept]:not([data-open]) .coin,
+li[data-kept]:not([data-open]) .coin img {
+  width: 30px;
+  height: 30px;
+}
+li[data-kept]:not([data-open]) .coin-cap,
+li[data-kept]:not([data-open]) > [data-rank] {
+  display: none;
+}
+/* Opened, it has a card's top line: flip-list.tsx (`placed`) slides the logo, the name and
+   the price to their places there, and back. What was not shown comes in after them, and
+   the small chart, which is elsewhere on a card, is gone at once and not seen to cross. */
+@media (prefers-reduced-motion: no-preference) {
+  li[data-kept][data-open] .coin-cap {
+    animation: kept-more 200ms ease-out 80ms backwards;
+  }
+}
+li[data-kept][data-open] .mini {
+  transition: none;
+}
+@keyframes kept-more {
+  from {
+    opacity: 0;
+  }
+}
+/* The x that hides a coin is level with the middle of its card (coin-list.tsx, `.hide-x`). */
+li[data-kept]:not([data-open]) > .hide-x {
+  top: 28px;
+}
+
+/* Two or more pinned coins are one panel: their cards with nothing between them, one edge
+   round the lot, one lip under the last and a faint line between each. Six of them apart
+   were six edges and six lips for six lines of figures, and looked like the list, squashed.
+   Each is still its own card (it opens where it is, is dragged, is hidden): only its edges
+   are told whether there is another against them. `.ghost-pin` is the same while the list
+   loads (CoinListLoading; lib/kept.ts says which is last).
+   An edge is free (a corner, the lit line, the glass to its end) or joined (square, no lit
+   line across the panel, the glass cut off short of it). Corners 16px for a card's 20: the
+   rows are short, and on one alone 20 was most of the way to a pill.
+   The glass is drawn 10px past its card all round (the kit's canvas), so at a joined edge
+   it lay over the next row, and its bevel was a pale band along every join: cut 13px in
+   there (`--cut-*`, 3px inside the card) and back to full by 18px (`--full-*`).
+   `--i` of `--n`: which row of how many (coin-list.tsx gives `--at` and `--of`), for the
+   lit line. `:where`, so that a card lifted out of the panel (below) is told otherwise by
+   an ordinary rule. */
+li:where([data-kept]) {
+  --i: var(--at, 0);
+  --n: var(--of, 1);
+  --top: 16px;
+  --rim-top: 0px;
+  --cut-top: 0px;
+  --full-top: 0px;
+  --foot: 16px;
+  --rim-foot: 0px;
+  --cut-foot: 0px;
+  --full-foot: 0px;
+  --lip: block;
+}
+li:where([data-kept] + [data-kept]),
+.ghost-pin {
+  --top: 0px;
+  --rim-top: 1px;
+  --cut-top: 13px;
+  --full-top: 18px;
+}
+li:where([data-kept]:has(+ [data-kept])),
+.ghost-pin {
+  --foot: 0px;
+  --rim-foot: 1px;
+  --cut-foot: 13px;
+  --full-foot: 18px;
+  --lip: none;
+}
+.ghost-pin:first-child {
+  --top: 16px;
+  --rim-top: 0px;
+}
+/* Dragged, it is lifted out of the panel and is a card of its own while it is held. */
+li[data-kept][data-flip-drag] {
+  --i: 0;
+  --n: 1;
+  --top: 16px;
+  --rim-top: 0px;
+  --cut-top: 0px;
+  --full-top: 0px;
+  --foot: 16px;
+  --rim-foot: 0px;
+  --cut-foot: 0px;
+  --full-foot: 0px;
+  --lip: block;
+}
+/* An open row is a card like any other, out of the panel with the list's gap over and under
+   it, and the panel parts round it: the row over it is a foot, with the lip, and the row
+   under it a top. (Opened where it lay, flush in the panel, it was a dark slab with the
+   panel's sides, its larger logo and its name out of line with the rows', and three kinds of
+   line about it.) Only its own margins change, and flip-list.tsx (`placed`) runs them in
+   and out with the card's height. */
+li[data-kept][data-open] {
+  --i: 0;
+  --n: 1;
+  --top: 20px;
+  --rim-top: 0px;
+  --cut-top: 0px;
+  --full-top: 0px;
+  --foot: 20px;
+  --rim-foot: 0px;
+  --cut-foot: 0px;
+  --full-foot: 0px;
+}
+li[data-kept] + li[data-kept][data-open] {
+  margin-top: 0; /* the gap it took back off itself as a row */
+}
+li[data-kept][data-open]:has(+ li[data-kept]) {
+  margin-bottom: 13px; /* the row under takes the list's gap back off itself: given again */
+}
+li[data-kept]:has(+ li[data-kept][data-open]) {
+  --foot: 16px;
+  --rim-foot: 0px;
+  --cut-foot: 0px;
+  --full-foot: 0px;
+  --lip: block;
+}
+li[data-kept][data-open] + li[data-kept] {
+  --top: 16px;
+  --rim-top: 0px;
+  --cut-top: 0px;
+  --full-top: 0px;
+}
+li[data-kept][data-open]::before,
+li[data-kept][data-open] + li[data-kept]::before {
+  display: none;
+}
+:is(li[data-kept], .ghost-pin) :is(.lip, .glow, .rim, [data-glass-host], [data-row]) {
+  border-radius: var(--top) var(--top) var(--foot) var(--foot);
+}
+:is(li[data-kept], .ghost-pin) .lip {
+  display: var(--lip);
+}
+/* The lit line runs on down the sides from row to row: at a joined edge it is 1px taller
+   than its row and cut off there, which takes its line across the panel and leaves its
+   sides whole (cut within the row, each side had a 2px nick at every join).
+   And it is one gradient over the whole panel, of which each row shows its own part (as
+   tall as all the rows, moved up by the rows above): begun again on every row, the left
+   side went from bright to faint six times. */
+:is(li[data-kept], .ghost-pin) .rim {
+  top: calc(-1 * var(--rim-top));
+  bottom: calc(-1 * var(--rim-foot));
+  clip-path: inset(var(--rim-top) 0 var(--rim-foot));
+  background-size: 100% calc(var(--n, 1) * 100%);
+  background-position: 0 calc(var(--i, 0) * 100% / max(var(--n, 1) - 1, 1));
+}
+/* (An open card's glass is already shown only in its middle: see `li[data-open]` above.) */
+li[data-kept]:not([data-open]) [data-glass-host] > canvas {
+  mask-image: linear-gradient(to bottom, transparent var(--cut-top), #000 var(--full-top), #000 calc(100% - var(--full-foot)), transparent calc(100% - var(--cut-foot)));
+}
+li[data-kept] + li[data-kept],
+.ghost-pin + .ghost-pin {
+  margin-top: -13px; /* the list's gap */
+}
+/* The line between two: from the name's edge to the price's, under what is read. The logos
+   are left a column of their own with nothing across it (from the logo's edge the lines
+   ruled the panel into cells). Not on a card being dragged out. */
+li[data-kept] + li[data-kept]:not([data-flip-drag])::before,
+li[data-kept][data-sort]:not([data-sort~='top'])::before,
+.ghost-pin + .ghost-pin::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0 16px auto 56px; /* the row's padding, the logo, the gap after it */
+  height: 1px;
+  background: rgb(255 255 255 / 0.07);
+  pointer-events: none;
+}
+@media (max-width: 339.98px) {
+  li[data-kept] + li[data-kept]:not([data-flip-drag])::before,
+  li[data-kept][data-sort]:not([data-sort~='top'])::before {
+    left: 48px;
+  }
+}
+@media (min-width: 640px) {
+  li[data-kept] + li[data-kept]:not([data-flip-drag])::before,
+  li[data-kept][data-sort]:not([data-sort~='top'])::before,
+  .ghost-pin + .ghost-pin::before {
+    inset-inline: 66px 20px;
+  }
+}
+/* The row under the pointer is set a little into the panel: a shade darker, to about the
+   ground of an open card and of the place a row is lifted from, which is where a press
+   takes it. In a panel there is no edge of its own to say which row that will be. The shade
+   stands 6px in from the panel's edge and from the lines, with corners of 10px: the panel's
+   16 less that 6, so in the first row and the last it turns with the panel's corner. Behind
+   what is in the row, and up over 200ms, so a card that has just been shut under the
+   pointer is not marked at a stroke. A little deeper while pressed. Not while a card is held.
+   (Tried and dropped: the same shape in white at 4%, the one grey thing on the page; in the
+   tags' indigo, a selection more than a place to press; a card's blue light at the row's
+   foot, which had no shape to say which row.) */
+@media (hover: hover) {
+  li[data-kept] [data-row] {
+    isolation: isolate;
+  }
+  li[data-kept] [data-row]::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 6px;
+    border-radius: 10px;
+    background: #000;
+    opacity: 0;
+    transition: opacity 200ms ease;
+    pointer-events: none;
+  }
+  html:not([data-flipping], [data-keys]) li[data-kept]:not([data-open]) [data-row]:hover::after {
+    opacity: 0.28;
+  }
+  html:not([data-flipping]) li[data-kept]:not([data-open]) [data-row]:active::after {
+    opacity: 0.4;
+    transition-duration: 60ms;
+  }
+  /* The keyboard on a pinned row: the same well, as deep as a press makes it. It has to be
+     found without a pointer near it to say where to look. */
+  li[data-kept]:not([data-open]) [data-row]:focus-visible::after {
+    opacity: 0.4;
+  }
+}
+/* Where a row was lifted from, the panel keeps its shape: a well a little darker than the
+   rows, with the panel's sides running on past it. Left as a hole it cut the panel in two,
+   each half with a pair of square corners. Drawn by the row over the place, or, for the
+   first row's, by the row under it; the last row's has the panel's own corners. */
+li[data-kept]:not([data-open], [data-sort]):has(+ li[data-kept][data-flip-drag])::after,
+li[data-kept]:not([data-open]):has(+ li[data-kept][data-away]:not([data-away='gone']) + li[data-kept]:not([data-open]))::after,
+li[data-kept][data-flip-drag]:not(li[data-kept] + li) + li[data-kept]:not([data-open], [data-sort])::after,
+li[data-kept]:is([data-sort~='under'], [data-sort~='over'], [data-sort~='end'])::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 56px;
+  background: #0c0d13;
+  box-shadow:
+    inset 1px 0 0 rgb(255 255 255 / 0.1),
+    inset -1px 0 0 rgb(255 255 255 / 0.07);
+  pointer-events: none;
+}
+li[data-kept][data-flip-drag]:not(li[data-kept] + li) + li[data-kept]:not([data-sort])::after,
+li[data-kept][data-sort~='over']::after {
+  inset: auto 0 100%;
+  border-radius: 16px 16px 0 0;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  clip-path: inset(0 0 1px);
+}
+li[data-kept]:not([data-sort]):has(+ li[data-flip-drag] + li[data-kept-bar])::after,
+li[data-kept][data-sort~='end']::after {
+  border-radius: 0 0 16px 16px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  clip-path: inset(1px 0 0);
+}
+/* A card held over another's place, to be put in order: the rest have moved up or down a
+   row to make room (flip-list.tsx, `makeRoom`), by their offsets, and are in the page in the
+   order they had. Everything above draws the panel by which card follows which there, so
+   it drew the panel that was: the row now at the top with a joined edge and a line over
+   it, square, and the well a row outside the panel, over its first row or under its last.
+   Each of the rest is told what it is in the panel as it stands (`data-sort`): its `top`
+   or its `foot` or neither, and which of them has the well beside it, `under` it, `over` it
+   (the well is the first row) or under it as the panel's `end`. */
+li[data-kept][data-sort] {
+  --top: 0px;
+  --rim-top: 1px;
+  --cut-top: 13px;
+  --full-top: 18px;
+  --foot: 0px;
+  --rim-foot: 1px;
+  --cut-foot: 13px;
+  --full-foot: 18px;
+  --lip: none;
+}
+li[data-kept][data-sort~='top'] {
+  --top: 16px;
+  --rim-top: 0px;
+  --cut-top: 0px;
+  --full-top: 0px;
+}
+li[data-kept][data-sort~='foot'] {
+  --foot: 16px;
+  --rim-foot: 0px;
+  --cut-foot: 0px;
+  --full-foot: 0px;
+  --lip: block;
+}
+/* (As particular as the rule that gives every row but the first its line.) */
+ol > li[data-kept][data-sort~='top']:not([data-flip-drag])::before {
+  display: none;
+}
+/* A row put away with its x (flip-list.tsx, `data-away`) fades where it is, and the rows
+   under it close over the place. A middle row's place is that well until they have (it was
+   a hole through the panel). The first row's or the last's is the panel's no longer: the
+   panel ends at the row beside it at once, with its corners there and, at the foot, its lip.
+   And from when the first row begins to close (`closing`, then `gone`) the row under it is
+   the first, with no gap to take back: flip-list.tsx sees that nothing moves as it changes. */
+li[data-kept][data-away]:not([data-away=''], li[data-kept] + li) + li[data-kept] {
+  margin-top: 0;
+}
+li[data-kept][data-away]:not(li[data-kept] + li) + li[data-kept] {
+  --top: 16px;
+  --rim-top: 0px;
+  --cut-top: 0px;
+  --full-top: 0px;
+}
+li[data-kept][data-away]:not(li[data-kept] + li) + li[data-kept]::before {
+  display: none;
+}
+/* (`:has()` may not hold another: the last row is the one before the words that order the
+   list, or before nothing.) */
+li[data-kept]:has(+ li[data-away] + li[data-kept-bar]),
+li[data-kept]:has(+ li[data-away]:last-child) {
+  --foot: 16px;
+  --rim-foot: 0px;
+  --cut-foot: 0px;
+  --full-foot: 0px;
+  --lip: block;
+}
+/* One light for the panel, at its foot like a card's, not one under every row. */
+li[data-kept]:has(+ li[data-kept]:not([data-open])):not([data-open], [data-flip-drag], [data-sort~='foot']) .glow,
+li[data-kept][data-sort]:not([data-sort~='foot']) .glow,
+.ghost-pin .glow {
+  background: #111219;
+  box-shadow: none;
+}
+
+/* Under them, the line of words that is otherwise at the top of the page (ListBar in
+   coin-list.tsx), which is then not shown: the words order the list, not the pinned coins.
+   More room over it than under: it goes with the list. `.ghost-bar` is its room while the
+   list loads (lib/kept.ts says when). */
+.kept-bar {
+  height: 23px;
+  margin-top: 9px;
+  margin-bottom: 1px;
+}
+main:has(li[data-kept-bar]) > .bar-top {
+  display: none;
+}
+
+/* The change and the price on one line, the price last: it ends at the card's edge, where
+   the price of every card under it ends, so the prices are one column down the page. Each
+   keeps a column of its own (the change's holds 11.93%, the price's $99,999.99: at
+   $9,999.99 Bitcoin's change stood 13px left of the rest), so the changes and the small
+   charts stand in columns down the cards too, each read down the panel on its own; a longer
+   figure widens its own card's and nothing is ever under anything. (The price is first in
+   the markup, as it is first on a card.) The change under the price, as on a card, was
+   tried from 640px: it lined the chart up with the cards' and lost the column of changes. */
+li[data-kept]:not([data-open]) .coin-figures {
+  position: relative;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 8px;
+}
+li[data-kept]:not([data-open]) [data-flip-price] {
+  min-width: 102px;
+}
+li[data-kept]:not([data-open]) [data-flip-note] {
+  margin-top: 0;
+  min-width: 62px;
+  text-align: right;
+}
+/* The small chart is placed from the figures, at their left, not from the change (a phone)
+   or the row (wider), which is where a card's is. It still gives way to a long name
+   (mini-spark.tsx, `fits`). */
+li[data-kept]:not([data-open]) .coin-chart {
+  position: static;
+}
+li[data-kept]:not([data-open]) .mini {
+  right: calc(100% + 8px);
+  width: 36px;
+}
+/* While the card is dragged over another its change line is a reading (flip-list.tsx), too
+   long to go before the price: under it then, as on a card, drawn in so the card is no taller. */
+li[data-kept]:not([data-open]) .coin-figures:has([data-reading]) {
+  display: block;
+  margin-block: -7px;
+}
+@media (max-width: 639.98px) {
+  /* A phone has room for the ticker only, which stands as the name. */
+  li[data-kept]:not([data-open]) .coin-name,
+  li[data-kept]:not([data-open]) .coin-tag {
+    display: none;
+  }
+  li[data-kept]:not([data-open]) .coin-ticker {
+    display: block;
+  }
+  li[data-kept]:not([data-open]) [data-row] {
+    gap: 10px;
+  }
+}
+/* Smaller phones: a narrower chart; then none (at 360px Bitcoin's had no room and
+   Ethereum's did, and a column with holes in it is worse than no column); then, on the
+   smallest, the change takes only its width and the price's column is $9,999.99 (and see
+   the row's gap, below). */
+@media (max-width: 389.98px) {
+  li[data-kept]:not([data-open]) .mini {
+    width: 32px;
+  }
+}
+@media (max-width: 374.98px) {
+  li[data-kept]:not([data-open]) .mini {
+    display: none;
+  }
+}
+@media (max-width: 339.98px) {
+  /* 6px and a 26px logo: at 8px and 30, STONK with a change of 10.77% was cut to STO…. */
+  li[data-kept]:not([data-open]) [data-row] {
+    gap: 6px;
+    min-height: 54px; /* the logo no longer holds the row to its 56px */
+  }
+  li[data-kept]:not([data-open]) .coin,
+  li[data-kept]:not([data-open]) .coin img {
+    width: 26px;
+    height: 26px;
+  }
+  li[data-kept]:not([data-open]) [data-flip-note] {
+    min-width: 0;
+  }
+  li[data-kept]:not([data-open]) [data-flip-price] {
+    min-width: 88px;
+  }
+}
+/* Larger phones: the width a 390px phone has not got goes to the gaps between the three
+   and to the chart. Left to the row, all of it lay between the ticker and the chart, and
+   the figures stood in a knot against the price. Sized so a five-letter ticker keeps its
+   chart at each width. */
+@media (min-width: 412px) and (max-width: 639.98px) {
+  li[data-kept]:not([data-open]) .coin-figures {
+    gap: 12px;
+  }
+  li[data-kept]:not([data-open]) .mini {
+    right: calc(100% + 14px);
+    width: 40px;
+  }
+}
+@media (min-width: 428px) and (max-width: 639.98px) {
+  li[data-kept]:not([data-open]) .coin-figures {
+    gap: 14px;
+  }
+  li[data-kept]:not([data-open]) .mini {
+    right: calc(100% + 18px);
+    width: 44px;
+  }
+}
+/* Wider: a chart as tall as the line of figures beside it (20px), not a card's 88 by 28:
+   in a row of 56px that one ran from near the line over it to near the line under, and the
+   six of them read as one jagged band down the panel, louder than the figures. */
+@media (min-width: 640px) {
+  /* And room between the three: at 14px and 12 the chart, the change and the price stood
+     in a knot at the right of the row with all its spare width to their left. At 56px the
+     chart ran into Hyperliquid's ticker. */
+  li[data-kept]:not([data-open]) .coin-figures {
+    gap: 20px;
+  }
+  li[data-kept]:not([data-open]) .mini {
+    right: calc(100% + 40px);
+    width: 64px;
+    height: 20px;
+  }
+}
+
+/* The small chart on a shut row (mini-spark.tsx). A touch under the figure beside it, so the
+   figure is read first. Gone from an open row, whose own chart is right under it. */
+.mini {
+  opacity: 0.9;
+  transition: opacity 200ms ease;
+}
+li[data-open] .mini {
+  opacity: 0;
+}
+/* Drawn for the first time, the line runs in from the left and the dot lands on its end. */
+.mini-in path {
+  stroke-dasharray: 1;
+  animation: mini-line 620ms cubic-bezier(0.3, 0.7, 0.2, 1) var(--mini-wait, 0ms) backwards;
+}
+.mini-in circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mini-dot 260ms cubic-bezier(0.2, 0.9, 0.3, 1.4) calc(var(--mini-wait, 0ms) + 500ms) backwards;
+}
+@keyframes mini-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes mini-dot {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+/* The stretch of the line since the visitor's last look (seen.tsx), in white over the line:
+   it draws in with the line under it, stays while the price beside it is coloured, and goes
+   as that colour goes. The price is coloured 500ms in (the dot landing), holds its colour to
+   800ms and has lost it by 1.4s (refresh.tsx, `tint`): so does this. */
+.mini-in .mini-new {
+  animation: mini-cool 1400ms var(--mini-wait, 0ms) forwards;
+  filter: drop-shadow(0 0 2.5px rgb(255 255 255 / 0.55));
+}
+@keyframes mini-cool {
+  0%,
+  57% {
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* A line with a mark at the look (`mini-two`) is drawn in two parts: to the mark by 320ms,
+   where it stops until 480ms, then on to its end by 860ms. `--mini-at`: how far along its
+   length the mark is. The dot lands 240ms later than on a line drawn in one, so the price
+   is coloured from 740ms (mini-spark.tsx, `TWO`), holds to 1040ms and is clear by 1640ms:
+   the white keeps to that. Not the mark, which is no line to draw in. */
+.mini-two path:not(.mini-then) {
+  animation: mini-two 860ms var(--mini-wait, 0ms) backwards;
+}
+.mini-two circle {
+  animation-delay: calc(var(--mini-wait, 0ms) + 740ms);
+}
+.mini-two .mini-new {
+  animation: mini-cool-two 1640ms var(--mini-wait, 0ms) forwards;
+}
+@keyframes mini-two {
+  0% {
+    stroke-dashoffset: 1;
+    animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  37%,
+  56% {
+    stroke-dashoffset: calc(1 - var(--mini-at, 1));
+    animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes mini-cool-two {
+  0%,
+  63% {
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* The mark: up at 220ms, by when the first part, which slows into it, looks to have arrived
+   (so the stop has something happen in it), and gone with the white (1640ms). */
+.mini-in .mini-then {
+  stroke-dasharray: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mini-then 1420ms calc(var(--mini-wait, 0ms) + 220ms) both;
+}
+@keyframes mini-then {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.2);
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  11% {
+    opacity: 1;
+    transform: none;
+  }
+  58% {
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The marks that slide (slide-nav.tsx): the key cap behind the chosen period chip and the
+   line under the chosen sort word. Each is placed by its two ends, `left` and `right`, and
+   the ends do not move together. The end that is going first sets off at once and is there
+   in 180ms; the other holds a moment, then follows and is there in 300ms. So the mark reaches
+   out to the new place and then lets go of the old one. `data-back`: it is going left, so
+   the left end leads. No overshoot: neither end ever passes where it is going.
+   It only jumps when motion is reduced. */
+@media (prefers-reduced-motion: no-preference) {
+  .slides {
+    --lead: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    --tail: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    transition:
+      right var(--lead),
+      left var(--tail);
+  }
+  .slides[data-back] {
+    transition:
+      left var(--lead),
+      right var(--tail);
+  }
+}
+
+/* The key cap behind the chosen period chip: the chip's own box, as tall as the row.
+   Nothing until it has been placed (`data-live`); until then the chosen chip wears the same
+   fill and edge itself, and gives them up when the box is there. */
+.period-cap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+[data-period-nav][data-live] .period-cap {
+  visibility: visible;
+}
+[data-period-nav]:not([data-live]) a[aria-current] {
+  border-color: rgb(255 255 255 / 0.12);
+  background-color: rgb(255 255 255 / 0.06);
+}
+
+/* The line under the chosen word in the sort row: 1px, the capy's orange at 45%, 5px under
+   the words' baseline, where the text underline it replaces was drawn.
+   The words are monospace, so it is placed by counting, with nothing measured: a letter is
+   1ch and its tracking wide. --k is which word and --before the letters in the words before
+   it; --rest is how many words come after it and --after their letters. --pad is a word's
+   side padding; 4px is the gap between words. */
+.sort-line {
+  --letter: calc(1ch + 0.04em);
+  --word: calc(2 * var(--pad) + 4px);
+  position: absolute;
+  bottom: 1px;
+  left: calc(var(--pad) + var(--k) * var(--word) + var(--before) * var(--letter));
+  right: calc(var(--pad) + var(--rest) * var(--word) + var(--after) * var(--letter));
+  height: 1px;
+  background: rgb(224 138 74 / 0.45);
+  pointer-events: none;
+}
+
+/* The search box (search.tsx) is made of what the cards are: their dark fill, and their royal
+   blue rising from the bottom edge, here behind the row of keys. A top edge of light, and a
+   long shadow under it: it stands over the page. */
+.search-box {
+  background:
+    radial-gradient(58% 120px at 46% calc(100% + 34px), rgb(22 34 112 / 0.36) 0%, rgb(18 26 82 / 0.17) 44%, rgb(17 18 25 / 0) 100%),
+    #0f1016;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 2px 6px rgb(0 0 0 / 0.4),
+    0 28px 90px rgb(0 0 0 / 0.65),
+    0 0 48px rgb(26 44 160 / 0.07);
+}
+/* The results go out of sight under a fade at the bottom, not at a cut: there is more below.
+   The list ends with as much padding as the fade is tall, so its last row is clear of it. */
+.search-list {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent);
+  /* Where a scroll bar takes room (Windows, a mouse on a Mac), a thin quiet one. */
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.14) transparent;
+}
+/* The chosen result's cap: one for the list, moved to the chosen row by its top and bottom
+   (search.tsx). Cut like the current period chip in the header: a fill, an edge, a thicker
+   bottom edge. Under a press it goes down a pixel and its bottom edge thins, as a key does. */
+.search-cap {
+  position: absolute;
+  inset-inline: 8px;
+  border: 1px solid rgb(255 255 255 / 0.09);
+  border-bottom-width: 2px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.055);
+  pointer-events: none;
+}
+.search-list:has([role='option']:active) .search-cap {
+  translate: 0 1px;
+  border-bottom-width: 1px;
+  background: rgb(255 255 255 / 0.075);
+}
+/* How the box moves. None of it when motion is reduced.
+   Arriving: the page dims, and the box comes up 10px and out of nothing as it grows the last
+   of its size. Its rows follow, one after another down the box.
+   The cap slides from a row to the one beside it: the edge going first leads, the other
+   follows, so it reaches for the row and then lets go of the last. Quick: the pointer goes
+   down a list faster than it goes along the header.
+   Leaving: the same way back, in less time. */
+@media (prefers-reduced-motion: no-preference) {
+  .search-veil {
+    animation: veil-in 150ms ease-out backwards;
+  }
+  .search-in {
+    animation: search-in 240ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .search-row {
+    animation: search-row 280ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(var(--n) * 20ms + 50ms);
+  }
+  .search-cap {
+    --lead: 90ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    --tail: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+    transition:
+      bottom var(--lead),
+      top var(--tail),
+      translate 80ms,
+      background-color 80ms;
+  }
+  .search-cap[data-back] {
+    transition:
+      top var(--lead),
+      bottom var(--tail),
+      translate 80ms,
+      background-color 80ms;
+  }
+  .search-veil[data-leaving] {
+    animation: veil-out 130ms ease-in forwards;
+  }
+  .search-veil[data-leaving] .search-in {
+    animation: search-out 130ms ease-in forwards;
+  }
+}
+/* Going: it is not there to be pressed. */
+.search-veil[data-leaving] {
+  pointer-events: none;
+}
+@keyframes veil-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes veil-out {
+  to {
+    opacity: 0;
+  }
+}
+/* Solid well before it has stopped moving: for as long as it is see-through, the page's
+   figures show through its own. */
+@keyframes search-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.965);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes search-out {
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.985);
+  }
+}
+@keyframes search-row {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
